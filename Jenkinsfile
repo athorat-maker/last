@@ -4,6 +4,8 @@ pipeline {
     environment {
         MR_REPO   = "athorat2003/mr"
         MAIN_REPO = "athorat2003/main"
+        GRADLE_USER_HOME = "${WORKSPACE}/.gradle"
+        GRADLE_OPTS = "-Xmx768m -XX:MaxMetaspaceSize=384m -Dorg.gradle.daemon=false -Dorg.gradle.workers.max=2"
     }
 
     stages {
@@ -26,7 +28,7 @@ pipeline {
                 expression { env.BRANCH_NAME != 'main' }
             }
             steps {
-                sh './gradlew checkstyleMain checkstyleTest'
+                sh './gradlew --no-daemon --stacktrace checkstyleMain checkstyleTest'
             }
             post {
                 always {
@@ -43,7 +45,7 @@ pipeline {
                 expression { env.BRANCH_NAME != 'main' }
             }
             steps {
-                sh './gradlew test --stacktrace --info'
+                sh './gradlew --no-daemon --stacktrace --info test'
             }
             post {
                 always {
@@ -58,7 +60,7 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh './gradlew bootJar'
+                sh './gradlew --no-daemon --stacktrace bootJar'
             }
         }
 
